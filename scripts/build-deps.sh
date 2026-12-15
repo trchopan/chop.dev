@@ -7,9 +7,9 @@ set -euo pipefail
 REVEALJS_VERSION="5.2.1"
 REVEALJS_COMMIT="25e52e26af09933a98afb24cfdd3574e9055034d"
 REVEALJS_SHA256="32e0a766f0d4852fcada7582d9c058d92f931afbb80cbd5ab016008e4d21d40b"
-BLOWFISH_VERSION="2.87.0"
-BLOWFISH_COMMIT="2f12b8d0d9ee90a4fa5481a92c2032ba97f1f358"
-BLOWFISH_SHA256="9604f9cb9efc0a3df14e8f79975c828b64629f7f4cade878866c1468602a9768"
+# Upstream's Hugo 0.172.3 compatibility commit, ahead of Blowfish v3.12.0.
+BLOWFISH_COMMIT="91d8864ffc0d0e4b92027d6c9da6d696f4ad5033"
+BLOWFISH_SHA256="5a0a0caf2b9a46ec09d6ed8f4ccd3e85df90857e940e7b15d3b13c4b4e30cf78"
 
 REVEALJS_DEST="static/revealjs"
 TEMP_DIR="$(mktemp -d)"
@@ -34,8 +34,12 @@ curl --fail --silent --show-error --location --retry 3 \
 echo "${BLOWFISH_SHA256}  ${TEMP_DIR}/blowfish.zip" | shasum -a 256 --check --status
 unzip -q "$TEMP_DIR/blowfish.zip" -d "$TEMP_DIR/blowfish"
 
+BLOWFISH_SOURCE="$TEMP_DIR/blowfish/blowfish-${BLOWFISH_COMMIT}"
+# Drop this patch once the pinned theme uses Hugo's metadata accessors.
+patch -s -d "$BLOWFISH_SOURCE" -p1 < scripts/blowfish-hugo.patch
+
 rm -rf themes/blowfish
 mkdir -p themes
-mv "$TEMP_DIR/blowfish/blowfish-${BLOWFISH_COMMIT}" themes/blowfish
+mv "$BLOWFISH_SOURCE" themes/blowfish
 
-printf 'Prepared reveal.js %s and Blowfish %s\n' "$REVEALJS_VERSION" "$BLOWFISH_VERSION"
+printf 'Prepared reveal.js %s and Blowfish %s\n' "$REVEALJS_VERSION" "$BLOWFISH_COMMIT"

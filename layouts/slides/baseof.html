@@ -1,7 +1,7 @@
 {{ if .Page.IsPage }}
 <!doctype html>
-<html lang="en">
-    {{- partial "revealjs-head.html" . -}}
+<html lang="{{ .Site.Language.Locale }}">
+    {{- partial "head.html" . -}}
     <body>
         <div class="reveal">
             <div class="slides">{{ block "main" . }}{{ end }}</div>
@@ -48,7 +48,7 @@
 {{ else }}
 <!doctype html>
 <html
-  lang="{{ with .Site.Params.isoCode | default (.Site.LanguageCode | default " en") }}{{- . -}}{{ end }}"
+  lang="{{ .Site.Params.isoCode | default .Site.Language.Locale }}"
   dir="{{ if .Site.Params.rtl | default false -}}
     rtl
   {{- else -}}
