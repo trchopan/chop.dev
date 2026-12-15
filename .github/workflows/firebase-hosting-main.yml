@@ -39,10 +39,21 @@ jobs:
         with:
           bun-version: 1.2.19
 
+      - name: Read Hugo version
+        id: hugo
+        run: |
+          if [[ -f .hugo-version ]]; then
+            version=$(cat .hugo-version)
+          else
+            # Rollback commits from before the version file use the old pin.
+            version=0.143.0
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Install Hugo
         uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3
         with:
-          hugo-version: 0.143.0
+          hugo-version: ${{ steps.hugo.outputs.version }}
           extended: true
 
       - name: Build site

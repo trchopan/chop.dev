@@ -16,7 +16,11 @@ Find me around the web:
 
 ## Development
 
-```
+Use the Hugo version in [`.hugo-version`](.hugo-version), the same pin used
+by CI and production builds.
+
+```sh
+bash scripts/build-deps.sh
 hugo server -D
 ```
 
